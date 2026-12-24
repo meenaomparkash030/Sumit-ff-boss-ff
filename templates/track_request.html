@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block title %}Track Request{% endblock %}
+{% block content %}
+<section class="card">
+  <h1>Track Your Request</h1>
+  <form method="POST" class="form inline">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <input type="text" name="request_id" placeholder="Enter your Request ID (e.g. FF-XXXXXXXX)" value="{{ rid }}">
+    <button class="btn" type="submit">Track</button>
+  </form>
+
+  {% if not_found %}
+    <div class="flash error">No request found for that ID.</div>
+  {% endif %}
+
+  {% if req %}
+    <div class="track-result">
+      <div class="row"><span>Request ID</span><b>{{ req.request_id }}</b></div>
+      <div class="row"><span>Free Fire UID</span><b>{{ req.ff_uid }}</b></div>
+      <div class="row"><span>Submitted</span><b>{{ req.created_at.strftime('%Y-%m-%d %H:%M UTC') }}</b></div>
+      <div class="row"><span>Payment</span>
+        <span class="badge {{ 'ok' if req.payment.verified else 'warn' }}">
+          {{ 'Verified' if req.payment and req.payment.verified else 'Pending Verification' }}
+        </span>
+      </div>
+      <div class="row"><span>Status</span><span class="badge status-{{ req.status|lower|replace(' ', '-') }}">{{ req.status }}</span></div>
+      {% if req.customer_update %}
+        <div class="row"><span>Update</span><span>{{ req.customer_update }}</span></div>
+      {% endif %}
+    </div>
+
+    <h3 style="margin-top:2rem;">History</h3>
+    <ul class="history">
+      {% for h in req.history %}
+        <li>
+          <span class="badge">{{ h.status }}</span>
+          <small>{{ h.changed_at.strftime('%Y-%m-%d %H:%M UTC') }}</small>
+          <div>{{ h.note }}</div>
+        </li>
+      {% endfor %}
+    </ul>
+  {% endif %}
+</section>
+{% endblock %}

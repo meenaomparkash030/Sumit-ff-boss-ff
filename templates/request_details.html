@@ -1,0 +1,87 @@
+{% extends "base.html" %}
+{% block title %}Request {{ req.request_id }}{% endblock %}
+{% block content %}
+<section class="admin-head">
+  <h1>Request <code>{{ req.request_id }}</code></h1>
+  <a class="btn ghost" href="{{ url_for('admin.dashboard') }}">Back</a>
+</section>
+
+<section class="grid-2">
+  <div class="card">
+    <h2>Customer</h2>
+    <div class="kv"><span>UID</span><b>{{ req.ff_uid }}</b></div>
+    <div class="kv"><span>Player</span><b>{{ req.player_name }}</b></div>
+    <div class="kv"><span>Contact</span><b>{{ req.contact_number }}</b></div>
+    <div class="kv"><span>UTR</span><b>{{ req.utr }}</b></div>
+    {% if req.payment %}
+      <div class="kv"><span>Amount</span><b>₹{{ req.payment.amount }}</b></div>
+      <div class="kv"><span>UPI used</span><b>{{ req.payment.upi_id_used }}</b></div>
+      <div class="kv"><span>Payment</span>
+        <span class="badge {{ 'ok' if req.payment.verified else 'warn' }}">
+          {{ 'Verified' if req.payment.verified else 'Pending' }}
+        </span>
+      </div>
+    {% else %}
+      <div class="kv"><span>Payment</span><span class="badge warn">No payment record</span></div>
+    {% endif %}
+    <div class="kv"><span>Status</span>
+      <span class="badge status-{{ req.status|lower|replace(' ', '-') }}">{{ req.status }}</span>
+    </div>
+
+    {% if req.payment and req.payment.screenshot_filename %}
+      <h3>Screenshot</h3>
+      <a href="{{ url_for('protected_upload', filename=req.payment.screenshot_filename) }}" target="_blank">
+        <img class="shot" src="{{ url_for('protected_upload', filename=req.payment.screenshot_filename) }}" alt="Payment screenshot">
+      </a>
+    {% else %}
+      <p class="sub">No screenshot uploaded.</p>
+    {% endif %}
+
+    <div class="actions-row">
+      {% if req.payment %}
+        <form method="POST" class="inline">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button class="btn" name="action" value="verify_payment">Verify Payment</button>
+        </form>
+      {% endif %}
+      <form method="POST" class="inline">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button class="btn ghost danger" name="action" value="reject_payment">Reject Payment</button>
+      </form>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Update Request</h2>
+    <form method="POST" class="form">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <input type="hidden" name="action" value="update_status">
+      <label>Status
+        <select name="status">
+          {% for s in valid_statuses %}
+            <option value="{{ s }}" {% if req.status == s %}selected{% endif %}>{{ s }}</option>
+          {% endfor %}
+        </select>
+      </label>
+      <label>Customer-visible update
+        <textarea name="customer_update" rows="3" placeholder="Shown on the tracking page">{{ req.customer_update }}</textarea>
+      </label>
+      <label>Private admin note (never shown to customer)
+        <textarea name="admin_note" rows="3">{{ req.admin_note }}</textarea>
+      </label>
+      <button class="btn" type="submit">Save</button>
+    </form>
+
+    <h3>History</h3>
+    <ul class="history">
+      {% for h in req.history %}
+        <li>
+          <span class="badge">{{ h.status }}</span>
+          <small>{{ h.changed_at.strftime('%Y-%m-%d %H:%M UTC') }}</small>
+          <div>{{ h.note }}</div>
+        </li>
+      {% endfor %}
+    </ul>
+  </div>
+</section>
+{% endblock %}

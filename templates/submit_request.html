@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% block title %}Submit Request{% endblock %}
+{% block content %}
+<section class="grid-2">
+  <div class="card">
+    <h2>Payment Details</h2>
+    <p class="sub">Pay the exact amount below via UPI.</p>
+
+    <div class="price-box">
+      <div class="label">Amount</div>
+      <div class="price">₹{{ settings.service_price if settings else "149" }}</div>
+    </div>
+
+    {% if qr_url %}
+      <div class="qr-wrap">
+        <img src="{{ qr_url }}?t={{ range(100000, 999999) | random }}" alt="UPI QR">
+      </div>
+    {% else %}
+      <div class="qr-placeholder">QR not configured</div>
+    {% endif %}
+
+    <div class="upi-row">
+      <span class="label">UPI ID</span>
+      <code id="upi-id">{{ settings.upi_id if settings else "unban@upi" }}</code>
+      <button class="btn small" type="button" onclick="copyUpi(event)">Copy</button>
+    </div>
+
+    <div class="instructions">
+      <h4>Instructions</h4>
+      <pre>{{ settings.payment_instructions if settings else "Payment instructions are not configured yet." }}</pre>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Submit Your Request</h2>
+    <form method="POST" enctype="multipart/form-data" class="form">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <label>Free Fire UID
+        <input type="text" name="ff_uid" required pattern="\d{6,15}" inputmode="numeric" placeholder="e.g. 123456789">
+      </label>
+      <label>Player Name
+        <input type="text" name="player_name" required minlength="2" maxlength="60">
+      </label>
+      <label>Contact Number
+        <input type="text" name="contact_number" required minlength="7" maxlength="15" inputmode="tel">
+      </label>
+      <label>UTR / Transaction ID
+        <input type="text" name="utr" required minlength="6" maxlength="40">
+      </label>
+      <label>Payment Screenshot
+        <input type="file" name="screenshot" accept=".jpg,.jpeg,.png,.webp" required>
+      </label>
+      <button class="btn" type="submit">Submit Request</button>
+      <p class="note">We never ask for your account password or OTP.</p>
+    </form>
+  </div>
+</section>
+{% endblock %}

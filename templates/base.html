@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Free Fire Unban Service{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+  <header class="nav">
+    <div class="nav-inner">
+      <a class="brand" href="{{ url_for('customer.index') }}">
+        <span class="brand-dot"></span> Free Fire <em>Unban</em>
+      </a>
+      <nav class="nav-links">
+        <a href="{{ url_for('customer.index') }}">Home</a>
+        <a href="{{ url_for('customer.submit') }}">Submit</a>
+        <a href="{{ url_for('customer.track') }}">Track</a>
+        <a href="{{ url_for('customer.faq') }}">FAQ</a>
+        {% if current_user.is_authenticated %}
+          <a href="{{ url_for('admin.dashboard') }}" class="accent">Admin</a>
+        {% endif %}
+      </nav>
+    </div>
+    {% if site_settings and site_settings.homepage_announcement %}
+      <div class="announce">⚡ {{ site_settings.homepage_announcement }}</div>
+    {% endif %}
+  </header>
+
+  <main class="container">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        <div class="flashes">
+          {% for cat, msg in messages %}
+            <div class="flash {{ cat }}">{{ msg }}</div>
+          {% endfor %}
+        </div>
+      {% endif %}
+    {% endwith %}
+
+    {% if not_found %}
+      <section class="card center">
+        <h1>404</h1>
+        <p>Page not found.</p>
+        <a class="btn" href="{{ url_for('customer.index') }}">Go Home</a>
+      </section>
+    {% elif too_large %}
+      <section class="card center">
+        <h1>413</h1>
+        <p>File too large. Max size is 8 MB.</p>
+        <a class="btn" href="{{ url_for('customer.submit') }}">Back to Submit</a>
+      </section>
+    {% elif maintenance %}
+      <section class="card center">
+        <h1>Under Maintenance</h1>
+        <p>Site is temporarily under maintenance. Please check back soon.</p>
+        <a class="btn" href="{{ url_for('customer.index') }}">Home</a>
+      </section>
+    {% else %}
+      {% block content %}{% endblock %}
+    {% endif %}
+  </main>
+
+  <footer class="foot">
+    <div class="foot-inner">
+      <div>&copy; 2026 Free Fire Unban Service</div>
+      <div class="foot-links">
+        <a href="{{ url_for('customer.privacy') }}">Privacy</a>
+        <a href="{{ url_for('customer.terms') }}">Terms</a>
+        <a href="{{ url_for('customer.faq') }}">FAQ</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+</body>
+</html>

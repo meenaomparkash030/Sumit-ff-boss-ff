@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}Free Fire Unban Service — Home{% endblock %}
+{% block content %}
+<section class="hero">
+  <h1>Get your <span class="neon">Free Fire</span> account back.</h1>
+  <p class="sub">Fast, verified unban service. Pay via UPI, upload your screenshot, track your request with a unique ID.</p>
+  <div class="hero-cta">
+    <a class="btn" href="{{ url_for('customer.submit') }}">Submit a Request</a>
+    <a class="btn ghost" href="{{ url_for('customer.track') }}">Track Request</a>
+  </div>
+</section>
+
+<section class="features">
+  <div class="card"><h3>⚡ Fast Turnaround</h3><p>Most requests are processed within 24–72 hours after payment verification.</p></div>
+  <div class="card"><h3>🔒 Secure UPI Payment</h3><p>Pay directly to our UPI ID. Upload your screenshot and UTR — nothing else.</p></div>
+  <div class="card"><h3>🧾 Unique Tracking ID</h3><p>Every request gets a tracking ID so you can check its status any time.</p></div>
+</section>
+
+<section class="card price-card">
+  <h3>Service Price</h3>
+  <div class="price">₹{{ site_settings.service_price if site_settings else '149' }}</div>
+  <p class="sub">One-time fee · No hidden charges</p>
+  <a class="btn" href="{{ url_for('customer.submit') }}">Start Now</a>
+</section>
+{% endblock %}

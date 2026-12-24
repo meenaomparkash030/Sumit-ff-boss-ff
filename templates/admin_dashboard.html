@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% block title %}Admin Dashboard{% endblock %}
+{% block content %}
+<section class="admin-head">
+  <h1>Admin Dashboard</h1>
+  <div>
+    <a class="btn ghost" href="{{ url_for('admin.settings') }}">Settings</a>
+    <form method="POST" action="{{ url_for('admin.logout') }}" class="inline"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="btn ghost" type="submit">Logout</button></form>
+  </div>
+</section>
+
+<section class="stats-grid">
+  <div class="stat"><span>Total</span><b>{{ stats.total }}</b></div>
+  <div class="stat"><span>Pending</span><b>{{ stats.pending }}</b></div>
+  <div class="stat"><span>Verified</span><b>{{ stats.verified }}</b></div>
+  <div class="stat"><span>Processing</span><b>{{ stats.processing }}</b></div>
+  <div class="stat"><span>Completed</span><b>{{ stats.completed }}</b></div>
+  <div class="stat"><span>Rejected</span><b>{{ stats.rejected }}</b></div>
+</section>
+
+<section class="card">
+  <form method="GET" class="form inline">
+    <input type="text" name="q" placeholder="Search UID or Request ID" value="{{ q }}">
+    <select name="status">
+      <option value="">All statuses</option>
+      {% for s in valid_statuses %}
+        <option value="{{ s }}" {% if status_filter == s %}selected{% endif %}>{{ s }}</option>
+      {% endfor %}
+    </select>
+    <button class="btn" type="submit">Filter</button>
+  </form>
+
+  <div class="table-wrap">
+    <table class="table">
+      <thead>
+        <tr><th>Request ID</th><th>UID</th><th>Player</th><th>Amount</th><th>Status</th><th>Submitted</th><th></th></tr>
+      </thead>
+      <tbody>
+        {% for r in requests %}
+        <tr>
+          <td><code>{{ r.request_id }}</code></td>
+          <td>{{ r.ff_uid }}</td>
+          <td>{{ r.player_name }}</td>
+          <td>₹{{ r.payment.amount if r.payment else "—" }}</td>
+          <td><span class="badge status-{{ r.status|lower|replace(' ', '-') }}">{{ r.status }}</span></td>
+          <td><small>{{ r.created_at.strftime('%Y-%m-%d %H:%M') }}</small></td>
+          <td><a class="btn small" href="{{ url_for('admin.request_details', req_pk=r.id) }}">Open</a></td>
+        </tr>
+        {% else %}
+        <tr><td colspan="7" class="center">No requests found.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endblock %}

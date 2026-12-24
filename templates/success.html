@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}Request Submitted{% endblock %}
+{% block content %}
+<section class="card center">
+  <h1>✅ Request Submitted</h1>
+  <p>Your request has been received. Save your Request ID:</p>
+  <div class="rid">{{ req.request_id }}</div>
+  <p class="sub">Use this ID to track your request.</p>
+  <div class="hero-cta">
+    <a class="btn" href="{{ url_for('customer.track') }}">Track Request</a>
+    <a class="btn ghost" href="{{ url_for('customer.index') }}">Home</a>
+  </div>
+</section>
+{% endblock %}
