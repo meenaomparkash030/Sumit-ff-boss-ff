@@ -76,12 +76,12 @@ def create_app():
     return app
 
 
+app = create_app()
+
 if __name__ == "__main__":
-    app = create_app()
     with app.app_context():
         db.create_all()
         if not WebsiteSettings.query.first():
             db.session.add(WebsiteSettings())
             db.session.commit()
-    app.run(debug=os.environ.get("FLASK_DEBUG", "0") == "1")
-    app = create_app()
+    app.run(debug=False)
